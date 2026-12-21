@@ -3,18 +3,22 @@ kind: Application
 metadata:
   name: guestbook
   namespace: argocd
+  finalizers:
+    # When this Application is deleted, also delete the resources it deployed.
+    # Without this, deleting the app leaves its pods and services orphaned in the cluster.
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   source:
     repoURL: https://github.com/Dev05/cnpe-gitops.git
     targetRevision: main
-    path: apps/guestbook
+    path: apps/guestbook          # plain Kustomize folder in YOUR repo
   destination:
     server: https://kubernetes.default.svc
     namespace: guestbook
   syncPolicy:
     automated:
-      prune: true      # delete resources that are removed from Git
-      selfHeal: true   # undo manual changes made in the cluster
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=true

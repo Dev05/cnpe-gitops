@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: podinfo
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://stefanprodan.github.io/podinfo   # a Helm repo, not Git
+    chart: podinfo                                     # "chart" replaces "path" for Helm repos
+    targetRevision: "6.*"                              # chart version (semver range allowed)
+    helm:
+      valuesObject:                                    # inline Helm values override
+        replicaCount: 2
+        ui:
+          message: "Hello from app-of-apps"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: podinfo
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
